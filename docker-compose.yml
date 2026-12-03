@@ -1,0 +1,57 @@
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: cluster-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  redis:
+    image: redis:7-alpine
+    container_name: cluster-redis
+    ports:
+      - "6379:6379"
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: cluster-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: .
+    container_name: cluster-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "5000:5000"
+    depends_on:
+      - rabbitmq
+      - redis
+      - postgres
+
+  worker:
+    build: .
+    container_name: cluster-worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    command: python -m worker.worker
+    depends_on:
+      - rabbitmq
+      - postgres
+      - redis
+
+volumes:
+  postgres_data:

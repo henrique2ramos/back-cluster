@@ -1,0 +1,25 @@
+
+# Variáveis de ambiente e senhas
+.env
+.env.*
+
+# Permitir o arquivo de exemplo
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+venv/
+.venv/
+
+# Flask
+instance/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
