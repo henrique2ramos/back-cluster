@@ -1,0 +1,88 @@
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    environment:
+      RABBITMQ_DEFAULT_USER: cluster
+      RABBITMQ_DEFAULT_PASS: cluster123
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - cluster-network
+    deploy:
+      restart_policy:
+        condition: on-failure
+
+  redis:
+    image: redis:7-alpine
+    networks:
+      - cluster-network
+    deploy:
+      restart_policy:
+        condition: on-failure
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: cluster_db
+      POSTGRES_USER: cluster
+      POSTGRES_PASSWORD: cluster123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - cluster-network
+    deploy:
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: on-failure
+
+  backend:
+    image: henrique778/back-cluster-backend:latest
+    environment:
+      POSTGRES_DB: cluster_db
+      POSTGRES_USER: cluster
+      POSTGRES_PASSWORD: cluster123
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      RABBITMQ_USER: cluster
+      RABBITMQ_PASSWORD: cluster123
+      RABBITMQ_HOST: rabbitmq
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    ports:
+      - "5000:5000"
+    networks:
+      - cluster-network
+    deploy:
+      restart_policy:
+        condition: on-failure
+
+  worker:
+    image: henrique778/back-cluster-worker:latest
+    command: python -m worker.worker
+    environment:
+      POSTGRES_DB: cluster_db
+      POSTGRES_USER: cluster
+      POSTGRES_PASSWORD: cluster123
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      RABBITMQ_USER: cluster
+      RABBITMQ_PASSWORD: cluster123
+      RABBITMQ_HOST: rabbitmq
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    networks:
+      - cluster-network
+    deploy:
+      restart_policy:
+        condition: on-failure
+
+volumes:
+  postgres_data:
+
+networks:
+  cluster-network:
+    driver: overlay
