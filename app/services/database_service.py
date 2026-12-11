@@ -2,6 +2,7 @@
 import psycopg2
 import os
 
+
 def conectar_banco():
 
     conexao = psycopg2.connect(
@@ -18,47 +19,82 @@ def conectar_banco():
 def salvar_tarefa(numero, status):
 
     conexao = conectar_banco()
+    cursor = None
 
-    cursor = conexao.cursor()
+    try:
 
-    comando = """
-        INSERT INTO tarefas (numero, status)
-        VALUES (%s, %s)
-    """
+        cursor = conexao.cursor()
 
-    cursor.execute(comando, (numero, status))
+        comando = """
+            INSERT INTO tarefas (numero, status)
+            VALUES (%s, %s)
+        """
 
-    conexao.commit()
+        cursor.execute(comando, (numero, status))
 
-    cursor.close()
-    conexao.close()
+        conexao.commit()
+
+    finally:
+
+        if cursor:
+            cursor.close()
+
+        conexao.close()
 
 
 def listar_tarefas():
 
     conexao = conectar_banco()
+    cursor = None
 
-    cursor = conexao.cursor()
+    try:
 
-    cursor.execute("SELECT * FROM tarefas ORDER BY id")
+        cursor = conexao.cursor()
 
-    resultados = cursor.fetchall()
+        cursor.execute("SELECT * FROM tarefas ORDER BY id")
 
-    tarefas = []
+        resultados = cursor.fetchall()
 
-    for tarefa in resultados:
+        tarefas = []
 
-        dados = {
-            "id": tarefa[0],
-            "numero": tarefa[1],
-            "status": tarefa[2],
-            "criado_em": str(tarefa[3])
-        }
+        for tarefa in resultados:
 
-        tarefas.append(dados)
+            dados = {
+                "id": tarefa[0],
+                "numero": tarefa[1],
+                "status": tarefa[2],
+                "criado_em": str(tarefa[3])
+            }
 
-    cursor.close()
-    conexao.close()
+            tarefas.append(dados)
 
-    return tarefas
+        return tarefas
+
+    finally:
+
+        if cursor:
+            cursor.close()
+
+        conexao.close()
+
+
+def excluir_todas_tarefas():
+
+    conexao = conectar_banco()
+    cursor = None
+
+    try:
+
+        cursor = conexao.cursor()
+
+        cursor.execute("DELETE FROM tarefas")
+
+        conexao.commit()
+
+    finally:
+
+        if cursor:
+            cursor.close()
+
+        conexao.close()
 
