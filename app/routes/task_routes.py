@@ -1,6 +1,6 @@
 from app.services.rabbitmq_service import enviar_mensagem
-from app.services.database_service import listar_tarefas
-from app.services.redis_service import buscar_cache, salvar_cache
+from app.services.database_service import listar_tarefas, excluir_todas_tarefas
+from app.services.redis_service import buscar_cache, salvar_cache, limpar_cache
 from flask import Blueprint, request, jsonify
 
 task_bp = Blueprint("tasks", __name__)
@@ -58,3 +58,14 @@ def get_tasks():
     salvar_cache("tarefas", tarefas)
 
     return jsonify(tarefas), 200
+
+@task_bp.route("/tasks", methods=["DELETE"])
+def delete_tasks():
+
+    excluir_todas_tarefas()
+
+    limpar_cache("tarefas")
+
+    return jsonify({
+        "message": "Todas as tarefas foram excluídas!"
+    }), 200
