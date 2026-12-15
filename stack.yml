@@ -1,5 +1,14 @@
 
 services:
+  frontend:
+    image: henrique778/front-cluster:latest
+    ports:
+      - "8080:80"
+    networks:
+      - cluster-network
+    deploy:
+      restart_policy:
+        condition: on-failure
   rabbitmq:
     image: rabbitmq:3-management
     environment:

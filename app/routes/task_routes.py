@@ -40,6 +40,7 @@ def health():
         "status": "API funcionando!"
     })
 
+
 @task_bp.route("/tasks", methods=["GET"])
 def get_tasks():
 
@@ -49,7 +50,11 @@ def get_tasks():
 
         print("Buscando tarefas no Redis!", flush=True)
 
-        return jsonify(tarefas_cache), 200
+        return jsonify({
+            "origem": "Redis",
+            "cache_hit": True,
+            "tarefas": tarefas_cache
+        }), 200
 
     print("Buscando tarefas no PostgreSQL!", flush=True)
 
@@ -57,7 +62,12 @@ def get_tasks():
 
     salvar_cache("tarefas", tarefas)
 
-    return jsonify(tarefas), 200
+    return jsonify({
+        "origem": "PostgreSQL",
+        "cache_hit": False,
+        "tarefas": tarefas
+    }), 200
+
 
 @task_bp.route("/tasks", methods=["DELETE"])
 def delete_tasks():
